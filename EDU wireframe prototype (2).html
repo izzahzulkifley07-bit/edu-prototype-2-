@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EDU</title>
+<meta name="claude:search" content="A clickable mobile education app prototype. Learners pick a subject, read notes, watch sample video lessons and save materials for offline study, in a soft hand-drawn style.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fcf5ea;--ink:#242321;--mute:#66625b;--card:#fffdf8;--sage:#e3e9d4;--peach:#fbe4d0;--lav:#e9e4f1;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#201f1c;--ink:#f6f0e5;--mute:#bbb4a8;--card:#2b2a26;--sage:#353d29;--peach:#4b362a;--lav:#38333f;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,sans-serif}
+main{max-width:420px;margin:auto;padding:18px 18px 100px}
+button,input,select{font:inherit;color:var(--ink)}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #788c55}
+input,select{width:100%;padding:13px 18px;margin:6px 0;border:1.5px solid var(--mute);border-radius:30px;background:var(--card)}
+h1{font-size:26px;text-align:center;margin:6px 0 14px}h3{margin:0 0 6px}p{margin:6px 0}
+.btn{background:var(--ink);color:var(--bg);border-radius:30px;padding:12px 18px;font-weight:600}.wide{width:100%;margin:14px 0}
+.card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:15px;margin:11px 0;border-radius:18px;background:var(--card)}
+.card span{flex:1}.c0{background:var(--sage)}.c1{background:var(--peach)}.c2{background:var(--lav)}
+.top{display:flex;align-items:center}.top>*{min-width:44px;min-height:44px}.top h1{flex:1;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.grid button{padding:14px 2px;border-radius:16px;font-size:13px;font-weight:600}.grid i{display:block;font:30px/1.4 sans-serif}
+.art{font-size:80px;text-align:center;border-radius:24px;padding:18px}
+progress{width:100%;accent-color:#788c55}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{font-size:12px;min-width:64px}
+h1{font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.scene{display:block;width:100%;max-height:270px;margin:6px 0}
+.hand{font:700 24px Caveat,cursive;text-align:center;margin:0}
+.logo{font:700 80px Caveat,cursive;text-align:center;margin:0}
+.arrow{display:block;width:58px;height:58px;border-radius:50%;margin:20px 0 0 auto;font-size:26px}
+.card{box-shadow:0 2px 8px #0000000d}
+nav{border-radius:24px 24px 0 0}
+.ch{flex:1;text-align:left}.top input{flex:1}[hidden]{display:none!important}#app{padding-bottom:10px}
+#screen{position:relative;display:block;width:100%;padding:0}#big{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:#fffdf8;color:#242321;display:flex;align-items:center;justify-content:center}#seek{accent-color:#788c55;flex:1;padding:0;border:0}#player:fullscreen,#player.full{background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:16px}#player.full{position:fixed;inset:0;z-index:9}
+</style></head><body><main id="app"></main><div id="nav"></div>
+<script>
+const $=i=>document.getElementById(i);
+const P={pause:'M9 5v14M15 5v14',full:'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7',book:'M12 6Q8 3 3 5v14q5-2 9 1q4-3 9-1V5q-5-2-9 1v14',play:'M8 5v14l11-7z',dl:'M12 4v11m-5-5l5 5l5-5M5 20h14',ok:'M5 13l4 4L19 7',home:'M3 11l9-8l9 8M6 9v11h12V9',user:'M12 12a4 4 0 100-8a4 4 0 000 8M4 21q1-7 8-7t8 7',bell:'M6 16v-6a6 6 0 0112 0v6l2 2H4zM10 21h4',menu:'M4 6h16M4 12h16M4 18h16',leaf:'M5 19Q4 6 20 4q0 15-15 15M5 19L14 10',flask:'M9 3h6M10 3v6L4 20h16L14 9V3',globe:'M12 3a9 9 0 100 18a9 9 0 000-18M3 12h18M12 3q-9 9 0 18q9-9 0-18',pen:'M4 20l1-5L16 4l4 4L9 19z',calc:'M5 3h14v18H5zM8 7h8M8 12h.1M12 12h.1M16 12h.1M8 16h.1M12 16h.1M16 16h.1'};
+const ic=(n,z=24)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const art=()=>`<svg class="scene" viewBox="0 0 200 120" role="img" aria-label="EDU book buddy among leaves" stroke="#1f1d1a" stroke-width="1.5" fill="#fffdf8"><circle cx="160" cy="22" r="13" fill="#f8c094" stroke="none"/><path fill="#a9ba8a" d="M26 108V62M26 92q-20-2-20-18q18 0 20 18M26 78q18-2 18-18q-18 2-18 18M26 62q-10-12 0-22q10 10 0 22M176 108V70M176 94q18-2 18-17q-17 0-18 17M176 80q-16-2-16-16q16 2 16 16"/><path d="M100 46Q78 32 54 42v58q24-10 46 4q22-14 46-4V42q-24-10-46 4v58"/><path fill="none" d="M70 64q5 5 10 0M120 64q5 5 10 0M74 78q6 6 12 0"/><path fill="#8fa66e" d="M100 42q-2-20 18-20q0 20-18 20"/><path fill="none" d="M10 110q90 8 180-2"/></svg>`;
+// subject | first note topic | key fact
+const D=`Biology|Cell structure|Cells are the basic units of life.
+English|Parts of speech|A noun names; a verb shows action or state.
+Arabic|Arabic alphabet|It has 28 letters and is written right to left.
+Science|States of matter|Common states are solid, liquid and gas.
+Mathematics|Fractions|A fraction shows equal parts of a whole.
+Geography|Water cycle|Water evaporates, condenses and falls as rain or snow.
+Chemistry|Atoms|Atoms contain protons, neutrons and electrons; ordinary hydrogen has no neutron.
+History|Using sources|Primary sources come from the time being studied.
+Physics|Speed|Speed is distance divided by time.
+Computer Science|Binary|Binary uses the digits 0 and 1.
+Malay|Kata nama|A kata nama names a person, place or thing.
+Chinese|Tones|Mandarin has four main tones and a neutral tone.
+French|Greetings|Bonjour means hello or good day.
+Spanish|Greetings|Hola means hello.
+Japanese|Writing|Japanese uses hiragana, katakana and kanji.
+Economics|Demand|Demand usually falls when price rises, other things being equal.
+Accounting|Equation|Assets equal liabilities plus equity.
+Business|Profit|Profit is revenue minus costs.
+Statistics|Mean|The mean is the total divided by the number of values.
+Algebra|Variables|A variable is a symbol for a value.
+Geometry|Triangles|The angles of a flat triangle total 180 degrees.
+Calculus|Derivatives|A derivative measures a rate of change.
+Trigonometry|Sine|Sine is opposite over hypotenuse in a right triangle.
+Environment|Recycling|Recycling turns used materials into new products.
+Health|Hygiene|Washing hands with soap reduces the spread of germs.
+First Aid|Getting help|Check for danger first, then call emergency services.
+Nutrition|Food groups|A balanced diet includes a variety of foods.
+Psychology|Memory|Spaced practice helps long-term memory.
+Sociology|Society|Sociology studies how people live in groups.
+Civics|Citizenship|Citizens have both rights and responsibilities.
+Law|Rules|Laws are rules enforced by a legal system.
+Philosophy|Arguments|An argument gives reasons for a conclusion.
+Moral Studies|Respect|Respect means valuing the dignity of others.
+Islamic Studies|Five pillars|They are faith, prayer, charity, fasting and pilgrimage.
+World Religions|Comparing beliefs|Study each tradition fairly and in its own terms.
+Art|Colour|Red, yellow and blue are traditional primary colours.
+Music|Rhythm|Rhythm is the pattern of sounds in time.
+Design|Contrast|Contrast makes important things stand out.
+Photography|Rule of thirds|Place subjects near lines that divide the frame in three.
+Literature|Theme|A theme is a central idea in a work.
+Creative Writing|Setting|Setting is where and when a story happens.
+Public Speaking|Structure|Use an opening, main points and a conclusion.
+Digital Literacy|Passwords|Use a different strong password for each account.
+Media Literacy|Checking news|Check the source, date and evidence before sharing.
+Programming|Loops|A loop repeats instructions.
+Web Design|HTML|HTML gives a web page its structure.
+Networking|Router|A router sends data between networks.
+Databases|Tables|A table stores data in rows and columns.
+Electronics|Circuits|Current flows through a closed circuit.
+Agriculture|Soil|Healthy soil supplies water and nutrients to plants.`.split('\n').map(x=>x.split('|'));
+const names=D.map(d=>d[0]),info=s=>D[names.indexOf(s)];
+const B=[["Cell structure", "The cell is the basic unit of life. Every living thing is made of one or more cells. Inside a cell, small structures called organelles each have a job, much like departments in a school. The nucleus directs activities, while the cytoplasm is where many chemical reactions happen.", "The nucleus holds DNA; The cell membrane controls what enters and leaves; Plant cells also have a cell wall, chloroplasts and a large vacuole", "Animal cells have no cell wall or chloroplasts."], ["Microscopes", "Most cells are too small to see with our eyes, so we use microscopes. A light microscope passes light through a thin specimen and uses two lenses to enlarge it. Stains add colour so that structures are easier to see.", "Total magnification is eyepiece times objective; Start with the low power lens; Lower a cover slip gently to avoid air bubbles", "A 10x eyepiece with a 40x objective gives 400x."], ["Cell organisation", "Cells with similar jobs work together as a tissue. Different tissues form an organ, and organs cooperate in organ systems. This organisation lets a large organism share out its work efficiently.", "Order: cell, tissue, organ, system, organism; The heart is an organ; The leaf is a plant organ", "Think from smallest to largest."], ["Diffusion and osmosis", "Particles move randomly. Diffusion is their net movement from a region of higher concentration to one of lower concentration. Osmosis is the movement of water across a partially permeable membrane, from a dilute solution to a more concentrated one.", "Neither needs energy from respiration; Oxygen enters blood by diffusion; Roots take in water by osmosis", "Osmosis is about water."], ["Active transport", "Sometimes a cell must move substances from a low concentration to a high concentration. This is active transport. Carrier proteins in the membrane do the work, using energy released in respiration.", "Moves against the concentration gradient; Needs energy; Root hair cells absorb mineral ions this way", "Against the gradient means energy is needed."], ["Biological molecules", "Living things are built from large molecules. Carbohydrates mainly supply energy, proteins are used for growth and repair, and lipids store energy and form membranes. Each is made from smaller units.", "Starch is made of glucose; Proteins are made of amino acids; Fats are made from fatty acids and glycerol", "Proteins build, carbohydrates fuel."], ["Enzymes", "Enzymes are biological catalysts: they speed up reactions without being used up. Each has an active site that fits a particular substrate. High temperature or unsuitable pH can change that shape, so the enzyme stops working well.", "Enzymes are proteins; They are specific; Too much heat denatures them", "Denatured means the active site has changed shape."], ["Nutrition and digestion", "Digestion breaks large food molecules into small soluble ones that can be absorbed. Teeth and stomach muscles break food physically, while enzymes break it chemically. Most absorption happens in the small intestine.", "Amylase digests starch; Protease digests protein; Villi give a large surface area", "Small molecules can pass into the blood."], ["Respiration", "Respiration releases energy from glucose in every living cell. Aerobic respiration uses oxygen and produces carbon dioxide and water. When oxygen is short, human muscles respire anaerobically and make lactic acid.", "Glucose + oxygen gives carbon dioxide + water; Mitochondria carry out aerobic respiration; It is not the same as breathing", "Breathing moves air; respiration releases energy."], ["Gas exchange", "In the lungs, oxygen passes from tiny air sacs called alveoli into the blood, and carbon dioxide passes the other way. Alveoli are well suited to this because there are millions of them with very thin walls.", "Large surface area; Thin, moist walls; Rich blood supply", "Gases move by diffusion."], ["Circulation", "The heart pumps blood around the body in a double circulation: one loop to the lungs and one to the rest of the body. Arteries carry blood away from the heart, veins bring it back, and capillaries exchange substances with tissues.", "Red cells carry oxygen; White cells defend the body; Platelets help clotting", "Arteries go away from the heart."], ["Photosynthesis", "Plants make glucose using light energy. Chlorophyll in chloroplasts absorbs the light, and carbon dioxide and water are turned into glucose and oxygen. The glucose is used for energy, growth or stored as starch.", "Needs light and chlorophyll; Takes in carbon dioxide; Releases oxygen", "Plants also respire, day and night."], ["Transport in plants", "Plants have two transport tissues. Xylem carries water and mineral ions from the roots upward. Phloem carries sugars made in the leaves to other parts. Water evaporating from leaves, called transpiration, helps pull more water up.", "Xylem carries water; Phloem carries sugars; Wind and warmth raise transpiration", "Phloem carries food."], ["Nervous system", "The nervous system lets us detect changes and respond quickly. Receptors detect a stimulus, nerves carry electrical impulses, and effectors such as muscles respond. A reflex is a fast automatic response that protects us.", "The brain and spinal cord form the central nervous system; Neurones carry impulses; Synapses are gaps between neurones", "Reflexes need no conscious decision."], ["Hormones", "Hormones are chemical messengers carried in the blood to target organs. Their effects are usually slower and longer lasting than nerve impulses. Insulin, made in the pancreas, lowers blood glucose.", "Glands release hormones; Adrenaline prepares the body for action; Insulin helps store glucose", "Nerves are fast; hormones travel in blood."], ["Homeostasis", "Homeostasis keeps conditions inside the body fairly constant so that cells can work well. When a value moves away from normal, the body responds to bring it back. This is called negative feedback.", "Sweating cools us; Shivering warms us; Kidneys control water balance", "Change is detected, then reversed."], ["Disease and immunity", "Infectious diseases are caused by pathogens such as bacteria, viruses, fungi and protists. Skin and mucus keep many out. White blood cells destroy those that enter and make antibodies. Vaccines prepare the immune system in advance.", "Antibiotics act on bacteria, not viruses; Memory cells respond faster next time; Handwashing limits spread", "Antibiotics do not treat colds."], ["Reproduction", "Organisms reproduce to continue their species. Asexual reproduction has one parent and produces genetically identical offspring. Sexual reproduction joins gametes from two parents and produces variation.", "Gametes are sex cells; Fertilisation joins them; Variation can help survival", "One parent means identical copies."], ["Genetics and variation", "Genes are sections of DNA that carry instructions for characteristics. Versions of a gene are called alleles. Differences between individuals come from genes, the environment, or both.", "Human body cells usually have 23 pairs of chromosomes; A dominant allele shows with one copy; Mutations create new alleles", "Genes sit on chromosomes."], ["Ecology", "Ecology studies how living things interact with each other and their surroundings. Food chains show the transfer of energy, starting with producers. Only part of the energy passes to the next level, so chains are usually short.", "Producers make food; Consumers eat other organisms; Decomposers recycle nutrients", "Arrows point the way energy flows."]];
+const T=(s,i)=>s=='Biology'?B[i][0]:i?'Coming soon':info(s)[1];
+const chap=(s,i)=>s=='Biology'?B[i]:i?null:[info(s)[1],info(s)[2],info(s)[2],'Explain this idea in your own words.'];
+const mark=(k,i)=>{const on=saved.includes(k);return chap(sub,i)?`<button aria-label="${on?'Downloaded':'Download chapter '+(i+1)}" ${on?'disabled':''} onclick="save('${k}')">${ic(on?'ok':'dl')}</button>`:''};
+const bar=(t,ph,f,r)=>`<div class="top"><span></span><h1>${t}</h1>${r}</div><div class="top"><button aria-label="Back" onclick="back()">←</button><input id="q" aria-label="Search" placeholder="${ph}" oninput="${f}(this.value)"></div>`;
+const show=i=>{cur=['notes',i];draw()};
+function find(v){const q=v.trim().toLowerCase(),r=$('res');$('page').hidden=!!q;r.innerHTML='';if(!q)return;r.innerHTML=Array.from({length:20},(_,i)=>(chap(sub,i)||[]).join(' ').toLowerCase().includes(q)?row('book',`Chapter ${i+1}: ${T(sub,i)}`,`show(${i})`):'').join('')+names.filter(n=>n.toLowerCase().includes(q)).map(n=>row('book','Open '+n+' notes',`sub='${n}';show(0)`,1)).join('')||'<p>No match found.</p>'}
+function vfind(v){const w=v.toLowerCase().match(/[a-z]+|\d+/g)||[];for(const c of $('list').children){const t=c.dataset.t.toLowerCase().match(/[a-z]+|\d+/g);c.hidden=!w.every(x=>t.some(y=>/\d/.test(x)?y==x:y.startsWith(x)))}}
+const teacher=s=>`<svg viewBox="0 0 320 200" role="img" aria-label="A teacher explaining ${s} at a board" style="display:block;width:100%" stroke="#242321" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="320" height="200" rx="18" fill="#fbe4d0" stroke="none"/><rect x="128" y="24" width="176" height="108" rx="8" fill="#788c55"/><text x="216" y="58" text-anchor="middle" fill="#fffdf8" stroke="none" font-size="${s.length>13?13:18}" font-family="Figtree,sans-serif">${s}</text><path d="M150 80h120M150 98h96M150 116h108" stroke="#fffdf8"/><path d="M36 200v-62q4-30 36-30t36 30v62" fill="#e9e4f1"/><path d="M104 138l30-18 18-30" fill="none"/><circle cx="72" cy="74" r="28" fill="#fffdf8"/><path d="M44 72q0-34 30-32t27 30q-28-2-38-18q-5 14-19 20" fill="#242321"/><path d="M62 78q4 4 8 0M82 78q4 4 8 0M68 90q8 7 16 0" fill="none"/></svg>`;
+let tm;
+function clock(){const v=+$('seek').value;$('time').textContent=`${Math.floor(v/60)}:${String(v%60).padStart(2,'0')} / 8:00`}
+function play(){const on=$('pp').getAttribute('aria-label')=='Play';clearInterval(tm);$('pp').setAttribute('aria-label',on?'Pause':'Play');$('pp').innerHTML=ic(on?'pause':'play');$('big').hidden=on;if(on)tm=setInterval(()=>{if(!$('seek'))return clearInterval(tm);$('seek').value=+$('seek').value+1;clock();if($('seek').value>=480)play()},1000)}
+function full(){const p=$('player');if(document.fullscreenElement)document.exitFullscreen();else if(p.requestFullscreen)p.requestFullscreen();else p.classList.toggle('full')}
+const kind=s=>({Biology:'leaf',Agriculture:'leaf',Environment:'leaf',Science:'flask',Chemistry:'flask',Geography:'globe',Mathematics:'calc',Algebra:'calc',Statistics:'calc',Accounting:'calc',Art:'pen',Design:'pen','Creative Writing':'pen'}[s]||'book');
+let cur=['login'],hist=[],sub='Biology',saved=[],read=[];
+try{saved=JSON.parse(localStorage.getItem('edu3')||'[]')}catch(e){}
+function go(s,a){hist.push(cur);cur=[s,a];draw()}
+function back(){cur=hist.pop()||['home'];draw()}
+function tab(s){hist=[];cur=[s];draw()}
+function pick(s){sub=s;go('menu')}
+function save(k){if(!saved.includes(k))saved.push(k);try{localStorage.setItem('edu3',JSON.stringify(saved))}catch(e){}const y=scrollY,q=$('q')?.value;draw();if(q){$('q').value=q;$('q').oninput({target:$('q')});$('q').dispatchEvent(new Event('input'))}scrollTo(0,y)}
+function filter(v){for(const c of $('list').children)c.hidden=!c.textContent.toLowerCase().includes(v.toLowerCase())}
+const hd=t=>`<div class="top"><button aria-label="Back" onclick="back()">←</button><h1>${t}</h1><span></span></div>`;
+const search=t=>`<input id="q" aria-label="${t}" placeholder="${t}" oninput="filter(this.value)">`;
+const dl=k=>saved.includes(k)?`<button disabled>${ic('ok',18)} Downloaded</button>`:`<button class="btn" onclick="save('${k}')">${ic('dl',18)} Download</button>`;
+const row=(i,t,f,c=0)=>`<button class="card c${c%3}" onclick="${f}">${ic(i)}<span>${t}</span>›</button>`;
+const open=k=>{const [s,t,n]=k.split('|');sub=s;go(t=='note'?'notes':'video',+n)};
+const label=k=>{const [s,t,n]=k.split('|');return t=='note'?`${s}: Chapter ${+n+1}, ${T(s,+n)}`:`${s}: Video ${n}`};
+const list=a=>a.length?a.map(k=>`<button class="card" onclick="open_('${k}')">${ic(k.includes('|note|')?'book':'play')}<span>${label(k)}<br><small>Downloaded</small></span>›</button>`).join(''):'<p>Nothing downloaded yet. Use the Download button on a note or video.</p>';
+const open_=open;
+const S={
+login:()=>`${art()}<h1>Welcome to EDU!</h1><input id="em" type="email" aria-label="Email" placeholder="Email"><input id="pw" type="password" aria-label="Password" placeholder="Password"><button onclick="const p=$('pw');p.type=p.type=='text'?'password':'text'">Show or hide password</button><p id="err" role="alert"></p><button class="btn wide" onclick="if($('em').value.includes('@')&&$('pw').value.length>5){user=$('em').value.trim();go('age')}else $('err').textContent='Enter an email and 6 or more characters. Do not use a real password.'">Log In</button><button class="wide" onclick="$('err').textContent='Demo: type any sample email and password, then tap Log In.'"><u>Create an account</u></button>`,
+age:()=>`${art()}<h1>Learn a little, grow every day</h1><label>Enter your age<select id="ag"><option value="">Select your age</option><option>15</option><option>16</option><option>17</option></select></label><p id="err" role="alert"></p><button class="btn wide" onclick="if($('ag').value)tab('home');else $('err').textContent='Please select your age.'">Continue</button>`,
+home:()=>{const p=Math.min(100,10+read.length*2);return `<div class="top"><button aria-label="Profile" onclick="go('profile')">${ic('user')}</button><h1>EDU</h1><button aria-label="Notifications" onclick="$('msg').textContent='No new notifications.'">${ic('bell')}</button></div><p id="msg" role="status"></p><input aria-label="Search learning materials" placeholder="Search learning materials..." onfocus="go('subjects')"><button class="card c0" onclick="pick('Science')"><span><h3>Progress</h3>Science ${p}%<progress max="100" value="${p}"></progress></span>›</button><div class="top"><h3 style="flex:1">Subjects</h3><button onclick="go('subjects')">View all ›</button></div><div class="grid">${['Geography','Science','Chemistry','History','English'].map((s,i)=>`<button class="c${i%3}" onclick="pick('${s}')">${ic(kind(s),30)}<br>${s}</button>`).join('')}<button class="c2" onclick="go('subjects')">•••<br>Others</button></div>`},
+subjects:()=>hd('Subjects')+search('Search 50 subjects')+`<div id="list">${names.map((s,i)=>`<div class="card c${i%3}">${ic(kind(s))}<span><b>${s}</b></span><button class="btn" onclick="pick('${s}')">Open</button></div>`).join('')}</div>`,
+menu:()=>hd(sub)+art()+row('book','Notes',"go('notes')")+row('play','Videos',"go('videos')",1)+row('dl','Download Materials',"go('materials')",2),
+notes:(i=0)=>{const c=chap(sub,i),k=sub+'|note|'+i;if(c&&!read.includes(k))read.push(k);return bar('Notes','Ex: Algebra','find',`<button aria-label="Chapters" onclick="$('chap').hidden=!$('chap').hidden">${ic('menu',30)}</button>`)+`<div id="chap" hidden>${Array.from({length:20},(_,j)=>`<div class="card"><button class="ch" onclick="show(${j})">Chapter ${j+1}: ${T(sub,j)}</button>${mark(sub+'|note|'+j,j)}</div>`).join('')}</div><div id="res"></div><div id="page"><p>${sub} · Chapter ${i+1} of 20</p><div class="top"><h3 style="flex:1">${T(sub,i)}</h3>${mark(k,i)}</div>${c?`<div class="card c0"><span>${c[1]}</span></div><h3>Key Points</h3><div class="card c2"><ul>${c[2].split('; ').map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="card c1"><span><h3>Remember</h3>${c[3]}</span></div>`:'<p>This chapter has not been written yet.</p>'}<div class="top">${i?`<button class="btn" onclick="show(${i-1})">Previous</button>`:''}<span style="flex:1"></span>${i<19?`<button class="btn" onclick="show(${i+1})">Next</button>`:''}</div></div>`},
+videos:()=>bar('Videos','Ex: Mathematics-Chapter 1','vfind','<span></span>')+`<div id="list">${Array.from({length:50},(_,i)=>{const c=i%20,ty=['Lesson','Worked example','Revision','Exam tips','Animation'][Math.floor(i/20)*2+(i%2&&i<40?1:0)],t=`${sub} - Chapter ${c+1}: ${sub=='Biology'?B[c][0]+' · ':''}${ty}`,k=sub+'|video|'+(i+1),on=saved.includes(k);return `<div data-t="${t}" style="border-bottom:6px solid var(--card);padding-bottom:14px"><button class="art c${i%3}" style="display:block;width:100%" aria-label="Play ${t}" onclick="go('video',${i+1})">${ic('play',56)}</button><h3>${t}</h3><p>8 min · Learning video</p><button class="btn" onclick="go('video',${i+1})">Watch video</button> <button aria-label="${on?'Downloaded':'Download'}" ${on?'disabled':''} onclick="save('${k}')">${ic(on?'ok':'dl',28)}${on?' Downloaded':''}</button></div>`}).join('')}</div>`,
+video:n=>{const c=(n-1)%20,t=n==1?`${sub}: Introduction`:`${sub}: Chapter ${c+1}, Video ${n}`,about=chap(sub,c)?chap(sub,c)[1]:`${info(sub)[1]}. ${info(sub)[2]}`;return `<div class="top"><button aria-label="Back" onclick="back()">←</button><h1>Videos</h1><span></span></div><div id="player"><button id="screen" aria-label="Play video" onclick="play()">${teacher(sub)}<span id="big">${ic('play',44)}</span></button><div class="card c2"><button id="pp" aria-label="Play" onclick="play()">${ic('play')}</button><input id="seek" type="range" min="0" max="480" value="0" aria-label="Video progress" oninput="clock()"><button aria-label="Full screen" onclick="full()">${ic('full')}</button></div><p id="time">0:00 / 8:00</p></div><h3>${t}</h3><p>Video description</p><p>${about}</p>`},
+materials:()=>hd('Download Materials')+`<p>${sub}: available offline</p>`+list(saved.filter(k=>k.startsWith(sub+'|'))),
+downloads:()=>hd('Downloaded')+list(saved),
+profile:()=>`<h1>EDU</h1><div style="text-align:center">${ic('user',72)}</div><h1>My Profile</h1><label>Email Address<input id="pmail" type="email" readonly></label><label>Password<input type="text" value="••••••••" readonly></label><button class="btn wide" onclick="logout()">Log Out</button>`};
+let user='';
+function logout(){clearInterval(tm);user='';hist=[];read=[];sub='Biology';cur=['login'];draw()}
+function draw(){if(!user&&cur[0]!='login'){cur=['login'];hist=[]}const [s,a]=cur;$('app').innerHTML=S[s](a);if(s=='profile')$('pmail').value=user;$('nav').innerHTML=['login','age','notes','videos','video'].includes(s)?'':`<nav>${[['home','home','Home'],['subjects','book','Subjects'],['downloads','dl','Download']].map(([k,i,t])=>`<button onclick="tab('${k}')" ${s==k?'aria-current="page" style="font-weight:800"':''}>${ic(i)}<br>${t}</button>`).join('')}</nav>`;scrollTo(0,0)}
+draw();
+</script></body></html>
